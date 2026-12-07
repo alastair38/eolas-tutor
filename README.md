@@ -1,34 +1,14 @@
-# Astro Starter Kit: Basics
+# Éolas Tutor Starter
 
-```sh
-npm create astro@latest -- --template basics
-```
+An Astro starter kit for generating lessons, flashcards and quizzes from markdown revision notes. Integrated with MDX to enable interactive components, including stepped and tabbed components to split concepts into easy to understand segments. MDX also provides maths equation functonality and a SMILES Drawer to show chemical structures. An SVG component allows the use of vector images that can be zoomed in/out without image degredation.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Lesson, flashcard and quiz progress is stored using IndexedDB, with an easy-to-digest overview of progress given to users. Users have full control over whether to retain progress indefinitely.
 
-## 🚀 Project Structure
+As content is stored as markdown (MDX) files in the 'content' folder, users can organise documents manually into relevant folders or use an LLM to sort and categorise files. The AGENTS.md file provides clear instructions to LLMs on the optimal structure, required frontmatter, available tools and components.
 
-Inside of your Astro project, you'll see the following folders and files:
+To use an LLM, simply point your chosen model at the 'content' folder and ask it to run the 'Eolas Digest' skill (which is accessible to LLMs at the root of the project).
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
-
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
+## 🧞 Astro Commands for Developers
 
 All commands are run from the root of the project, from a terminal:
 
@@ -40,7 +20,3 @@ All commands are run from the root of the project, from a terminal:
 | `npm run preview`         | Preview your build locally, before deploying     |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
