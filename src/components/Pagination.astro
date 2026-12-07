@@ -1,0 +1,43 @@
+---
+import { Icon } from 'astro-icon/components';
+import Link from '@components/Link.astro';
+
+type paginationPage = {
+  slug: string,
+  title: string,
+}
+interface Props {
+  index: number,
+  pagesLength: number,
+  nextPage: paginationPage | null,
+  prevPage: paginationPage | null
+}
+
+const {index, pagesLength, nextPage, prevPage } = Astro.props;
+---
+
+<nav aria-label="pagination" class="grid pt-12 grid-cols-2 items-center gap-3 mx-auto">
+
+    {prevPage ?
+      <Link data-title={prevPage.title} class="mr-auto col-start-1 flex-row-reverse hover:-translate-x-1 focus-visible:-translate-x-1" variant="pagination" href=`/${prevPage.slug}` text={prevPage.title}>
+          <Icon class="text-xl" name="chevron-left" />
+      </Link> :
+      <span class="mr-auto p-2 w-9 h-9 col-start-1 bg-muted rounded-full opacity-30 flex justify-center items-center gap-1 ">
+          <Icon class="text-xl" name="chevron-left" />
+      </span>
+    }
+    <!-- <span class="text-center  inline-flex gap-2 items-center col-start-2">
+        <span class="inline-flex text-3xl">{index + 1}</span>
+        <span>of</span>
+        <span class="inline-flex text-3xl">{pagesLength}</span>
+
+    </span> -->
+    {nextPage ?
+      <Link data-title={nextPage.title} class="ml-auto col-start-2 hover:translate-x-1 focus-visible:translate-x-1" variant="pagination" href=`/${nextPage.slug}` text={nextPage.title}>
+          <Icon class="text-xl" name="chevron-right" />
+      </Link> :
+      <span class="ml-auto p-2 w-9 h-9 col-start-2 bg-muted rounded-full opacity-30 flex justify-center items-center gap-1 ">
+          <Icon class="text-xl" name="chevron-right" />
+      </span>
+    }
+</nav>

@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  showFilters?: boolean
+}
+
+const { showFilters = true, ...rest } = Astro.props;
+---
+
+<div class:list={['flex col-span-full gap-2 text-sm items-center', rest.class]} {...rest}>
+    {showFilters &&
+    <label class="flex w-fit justify-center gap-2 cursor-pointer has-[input:checked]:bg-accent-light items-center rounded-md border border-muted px-3 py-1">
+        <span>All</span>
+        <input class="sr-only group" name="ease" type="radio" value="all" checked/>
+    </label>
+    <label class="flex w-fit justify-center gap-2 cursor-pointer has-[input:checked]:bg-accent-light items-center rounded-md border border-muted px-3 py-1">
+        <span>Easy</span>
+        <input class="sr-only group" name="ease" type="radio" value="easy" />
+    </label>
+    <label class="flex w-fit justify-center gap-2 cursor-pointer has-[input:checked]:bg-accent-light items-center rounded-md border border-muted px-3 py-1">
+        <span>Medium</span>
+        <input class="sr-only group" name="ease" type="radio" value="medium" />
+    </label>
+    <label class="flex w-fit justify-center gap-2 cursor-pointer has-[input:checked]:bg-accent-light items-center rounded-md border border-muted px-3 py-1">
+        <span>Hard</span>
+        <input class="sr-only group" name="ease" type="radio" value="hard" />
+    </label>
+    }
+    <button class:list={["flex bg-error-light w-fit justify-center gap-2 cursor-pointer items-center rounded-md border border-error-light px-3 py-1", showFilters && 'ml-auto']} data-action="reset">Reset</button>
+</div>
+
+<script>
+import { resetFlashcardProgress } from "@helpers/db"
+
+const resetBtn = document.querySelector('[data-action="reset"]');
+
+resetBtn?.addEventListener('click', () => resetFlashcardProgress())
+
+</script>

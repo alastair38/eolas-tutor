@@ -1,0 +1,24 @@
+---
+import Link from '@components/Link.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  parentTopic?: CollectionEntry<'docs'>,
+  section?: string,
+  topic?: string,
+  title?: string
+}
+
+const { title = 'Topic pages', section, topic } = Astro.props;
+---
+
+<nav aria-label={title} class="flex flex-col gap-2 w-full mt-2">
+    <ul class="space-y-3">
+          <li class="border-muted border bg-accent-light rounded-md hover:scale-102 transition-transform duration-200">
+              <Link variant="flashcard" href={`/flashcards/${section}${topic ? `/${topic}` : ''}`} text='Flashcards' />
+          </li>
+          <li class="border-muted bg-success-light border rounded-md hover:scale-102 transition-transform duration-200">
+            <Link variant="quiz" href={`/quizzes/${section}${topic ? `/${topic}` : ''}`} text='Quizzes' />
+          </li>
+    </ul>
+</nav>

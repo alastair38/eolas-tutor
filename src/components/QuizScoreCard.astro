@@ -1,0 +1,42 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  total: number,
+  quizId: string,
+  quizTitle?: string,
+  quizTopic?: string,
+}
+
+const { total = 0, quizId, quizTitle, quizTopic, ...rest } = Astro.props;
+---
+
+<div class="rounded-md my-4 bg-accent w-full" {...rest}>
+    <span class="flex items-center p-4 capitalize font-bold">{`quiz score`}</span>
+    <hr class="border-accent-dark">
+    <div class="p-4 flex flex-col gap-6">
+        <div class="flex gap-2 font-black text-2xl">
+            <span aria-live="polite" id="score"></span> / <span>{total}</span>
+            <div id="percentage" class="ml-auto"></div>
+        </div>
+         <button id="reset" class="rounded-md bg-typography-dark text-muted-light hover:bg-typography focus-visible:bg-typography duration-200 transition-colors px-3 cursor-pointer py-1">Reset</button>
+    </div>
+</div>
+
+ <button id="save-score" data-quizid={quizId} data-quiztitle={quizTitle} data-quiztopic={quizTopic} class="rounded-md bg-success font-bold mt-6  hover:bg-success-light focus-visible:bg-success-light duration-200 transition-colors px-3 cursor-pointer disabled:cursor-default; disabled:opacity-50 py-2 disabled:bg-muted-light">Add to Quiz History</button>
+
+<script>
+import { resetQuestionStatuses, saveQuizScore} from "@helpers/quiz";
+
+const reset = document.getElementById('reset');
+const save = document.getElementById('save-score') as HTMLButtonElement;
+
+reset?.addEventListener('click', () => { resetQuestionStatuses() });
+save?.addEventListener('click', async () => {
+  saveQuizScore(save);
+  resetQuestionStatuses();
+})
+
+
+
+</script>

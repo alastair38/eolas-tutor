@@ -1,0 +1,67 @@
+---
+import Layout from '@layouts/Layout.astro';
+import SectionLayout from '@layouts/SectionLayout.astro';
+import Sidebar from '@components/Sidebar.astro';
+import Grid from '@components/Grid.astro';
+import Flashcard from '@components/Flashcard.astro';
+import FlashcardFilter from '@components/FlashcardFilter.astro';
+import SidebarSection from '@components/SidebarSection.astro';
+import H1 from '@components/H1.astro';
+import Separator from '@components/Separator.astro';
+import SectionSwitcher from '@components/SectionSwitcher.astro';
+import TopicSwitcher from '@components/TopicSwitcher.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { filterSectionTopics, getTopicFlashcards, getTopics } from '@helpers/index.ts';
+
+const {topic: currentTopic, section} = Astro.params;
+
+// const filteredFlashcards: CollectionEntry<'flashcards'>[] = await getCollection('flashcards', (card) => card.data.topics && card.data.topics.some(topic => topic.id === currentTopic));
+
+const flashcards = await getTopicFlashcards(`${section}/${currentTopic}`);
+
+export async function getStaticPaths() {
+  // const topics: CollectionEntry<'docs'>[] = await getCollection('docs', ({ id }: {id: string}) => id.split('/').length === 2);
+  const topics = await getTopics();
+  return topics.map((topic) => {
+    const section = topic.id.split('/')[0];
+    const currentTopic = topic.id.split('/')[1];
+      return {
+        params: {
+          section: section,
+          topic: currentTopic
+        },
+        props: { topic, topics },
+      };
+    });
+}
+
+const { topic, topics } = Astro.props;
+---
+
+<Layout>
+    <SectionLayout>
+        <Fragment slot="left-sidebar">
+            <Sidebar>
+                <SidebarSection title="Sections">
+                    <SectionSwitcher currentSection={section} flashcards={true} />
+                </SidebarSection>
+                <Separator />
+                <SidebarSection title="Topics">
+                    <TopicSwitcher topics={filterSectionTopics(section, topics)} activeTopic={topic.id} current={topic} flashcards={true} />
+                </SidebarSection>
+                <Separator />
+            </Sidebar>
+        </Fragment>
+        <Fragment>
+            <Breadcrumbs section={section}  sectionText={section} flashcards={true} />
+            <H1 variant='section' text={`${topic.data.title} flashcards`}  />
+            <Grid gap='small'>
+                <FlashcardFilter showFilters={true} />
+                {flashcards.map(flashcard =>
+                  <Flashcard data-section={flashcard.data.section.id} topicId={flashcard.data.topic.id} id={flashcard.id} question={flashcard.data.question} answer={flashcard.data.answer} />
+               )}
+                {flashcards.length === 0 && <p>Nothing here</p>}
+            </Grid>
+        </Fragment>
+    </SectionLayout>
+</Layout>

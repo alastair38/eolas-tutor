@@ -1,0 +1,37 @@
+---
+import Layout from '@layouts/Layout.astro';
+import SectionLayout from '@layouts/SectionLayout.astro';
+import Grid from '@components/Grid.astro';
+import { Icon } from 'astro-icon/components';
+import Sidebar from '@components/Sidebar.astro';
+import SidebarSection from '@components/SidebarSection.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import SectionCard from '@components/SectionCard.astro';
+import H1 from '@components/H1.astro';
+import SectionSwitcher from '@components/SectionSwitcher.astro';
+import { flashcardCountBySection } from '@helpers/index';
+import Separator from '@components/Separator.astro';
+
+const flashcardCount = await flashcardCountBySection();
+
+---
+
+<Layout>
+    <SectionLayout>
+        <Fragment slot="left-sidebar">
+            <Sidebar>
+                <SidebarSection title="Sections">
+                    <SectionSwitcher currentSection='Choose section' flashcards={true} />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+        <Fragment>
+            <Breadcrumbs isSection={true} />
+            <H1 variant='section' text='Flashcards'/>
+            <Grid>
+                {flashcardCount.map(([key, value]) =>
+                <SectionCard type='flashcards' key={key} value={value.toString()} buttonText="View Flashcards" />)}
+            </Grid>
+        </Fragment>
+    </SectionLayout>
+</Layout>

@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'div'> {
+  title?: string,
+  variant?: 'default' | 'medium' | 'large',
+  position?: 'left' | 'right',
+}
+
+const {title, variant = 'default', position = 'left', ...rest } = Astro.props;
+---
+
+<div class:list={[
+    'px-8 py-6 flex flex-col gap-2',
+    rest.class
+  ]} {...rest}>
+      {title && <span class="text-sm capitalize font-bold">{title}</span>}
+    <slot />
+</div>

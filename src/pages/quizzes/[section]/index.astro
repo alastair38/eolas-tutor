@@ -1,0 +1,61 @@
+---
+import Layout from '@layouts/Layout.astro';
+import SectionLayout from '@layouts/SectionLayout.astro';
+import Sidebar from '@components/Sidebar.astro';
+import SidebarSection from '@components/SidebarSection.astro';
+import Grid from '@components/Grid.astro';
+import H1 from '@components/H1.astro';
+import SectionSwitcher from '@components/SectionSwitcher.astro';
+import TopicSwitcher from '@components/TopicSwitcher.astro';
+import PagesNavigation from '@components/PagesNavigation.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { render } from 'astro:content';
+import { getSectionTopics, getSectionQuizzes, getSections } from '@helpers/index';
+import QuizCard from '@components/QuizCard.astro';
+import Separator from '@components/Separator.astro';
+
+const { section: currentSection } = Astro.params;
+
+const topics = await getSectionTopics(currentSection);
+
+const quizzes = await getSectionQuizzes(currentSection)
+
+export async function getStaticPaths() {
+  const sections = await getSections();
+  return sections.map((section) => {
+      return {
+        params: { section: section.id },
+        props: { section, sections },
+      };
+    });
+}
+
+const { Content } = await render(Astro.props.section);
+const { sections, section } = Astro.props;
+
+---
+
+<Layout>
+    <SectionLayout>
+        <Fragment slot="left-sidebar">
+            <Sidebar>
+                <SidebarSection title="Sections">
+                    <SectionSwitcher docs={sections} currentSection={currentSection} quizzes={true} />
+                </SidebarSection>
+                <Separator />
+                <SidebarSection title="Topics">
+                    <TopicSwitcher topics={topics}  quizzes={true} />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+        <Fragment>
+            <Breadcrumbs isSection={true} section={section.id} sectionText={section.data.title} quizzes={true}  />
+            <H1 variant='section' text=`${section.data.title} quizzes` />
+            <Grid>
+                {quizzes.map(quiz =>
+                    <QuizCard title={quiz.data.title} description={quiz.data.description} topicId={quiz.data.topic.id} questions={quiz.data.questions} data-section={quiz.data.section.id} id={`${quiz.data.topic.id}/${quiz.id}`} />
+                )}
+            </Grid>
+        </Fragment>
+    </SectionLayout>
+</Layout>

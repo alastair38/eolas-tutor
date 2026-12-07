@@ -1,0 +1,106 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  name?: string // molecular name eg: either 2-acetyloxybenzoic acid or Aspirin should work
+  notation?: string; // SMILES notation ()
+  title?: string;
+  description?: string;
+}
+
+type PropertyTable = {
+  PropertyTable: {
+    Properties: {
+      CID: string;
+      MolecularFormula: string;
+      MolecularWeight: string;
+      SMILES: string;
+      ConnectivitySMILES: string;
+      InChI: string;
+      InChIKey: string;
+      IUPACName: string;
+      }[]
+  }
+}
+
+const { name, notation, title, description } = Astro.props;
+
+const pubChemResponse = async (notation: string | undefined, name: string | undefined) => {
+  let response;
+
+  if(notation) {
+    response = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/${notation}/property/IsomericSMILES,CanonicalSMILES,InChI,InChIKey,IUPACName,MolecularFormula,MolecularWeight/JSON`);
+  }
+
+  if(name) {
+    const encodedName = encodeURIComponent(name);
+    response = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodedName}/property/IsomericSMILES,CanonicalSMILES,IUPACName,MolecularFormula,MolecularWeight/JSON`);
+  }
+
+if(!response) {
+  return
+} else {
+  const {PropertyTable}: PropertyTable = response && await response.json();
+  const moleculeData = PropertyTable && PropertyTable.Properties[0];
+  return moleculeData;
+  }
+}
+
+const moleculeData = await pubChemResponse(notation, name);
+---
+
+{moleculeData &&
+<div class="border border-muted my-16 rounded-md py-4 px-8 relative">
+    <svg class="w-1/2 mx-auto duration-300 transition-all" data-smiles={notation ? notation : moleculeData.SMILES}/>
+
+    {name && <span class="text-xl font-black">{name}</span>}
+    {description && <p>{description}</p>}
+    {moleculeData && moleculeData && <ul class="pl-0">
+        {moleculeData.CID && <li class="flex gap-1 pl-0"><strong>PubChem Compound ID:</strong><span>{moleculeData.CID}</span></li>}
+        {moleculeData.MolecularFormula && <li class="flex gap-1 pl-0"><strong>Formula:</strong><span>{moleculeData.MolecularFormula}</span></li>}
+        {moleculeData.MolecularWeight && <li class="flex gap-1 pl-0"><strong>Molecular Weight:</strong><span>{moleculeData.MolecularWeight}</span></li>}
+        {moleculeData.IUPACName && <li class="flex gap-1 flex-wrap pl-0"><strong>IUPAC Name:</strong><span>{moleculeData.IUPACName}</span></li>}
+
+    </ul>}
+    <div class="pt-1 pb-2 empty:hidden relative mt-4 px-6 text-sm rounded-md bg-muted-light">
+        <slot />
+    </div>
+
+    <button aria-label="Zoom" data-action="zoom-diagram" class="absolute top-4 right-4 p-1">
+        <Icon class="text-2xl cursor-pointer" name="zoom-in" />
+        <Icon class="text-2xl cursor-pointer hidden" name="zoom-out" />
+    </button>
+
+</div>
+}
+
+<script>
+import SmilesDrawer from 'smiles-drawer';
+
+var options = {
+
+    compactDrawing: false,
+    terminalCarbons: true,
+    explicitHydrogens: true,
+    isomeric: true,
+
+};
+SmilesDrawer.SmiDrawer.apply(options);
+
+const zoomBtns = document.querySelectorAll('[data-action="zoom-diagram"]');
+
+zoomBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.parentElement?.toggleAttribute('data-zoom');
+    btn.firstElementChild?.classList.toggle('hidden');
+    btn.lastElementChild?.classList.toggle('hidden');
+  });
+});
+
+</script>
+
+<style>
+[data-zoom] > svg {
+    width: 70%;
+}
+</style>

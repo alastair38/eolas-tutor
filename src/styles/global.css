@@ -1,0 +1,498 @@
+@import "tailwindcss";
+@import 'katex/dist/katex.min.css';
+@plugin "@tailwindcss/typography";
+
+@theme {
+    --color-slate-*: initial;
+    --color-pink-*: initial;
+    --color-gray-*: initial;
+    --color-background: var(--color-white);
+    --color-typography: var(--color-zinc-700);
+    --color-typography-light: var(--color-zinc-500);
+    --color-typography-dark: var(--color-zinc-900);
+    --color-muted: var(--color-zinc-200);
+    --color-muted-light: var(--color-zinc-100);
+    --color-muted-dark: var(--color-zinc-300);
+    --color-accent: var(--color-violet-200);
+    --color-accent-light: var(--color-violet-100);
+    --color-accent-dark: var(--color-violet-300);
+    --color-highlight: var(--color-amber-300);
+    --color-highlight-light: var(--color-amber-200);
+    --color-highlight-dark: var(--color-amber-400);
+    --color-success: var(--color-emerald-300);
+    --color-success-light: var(--color-emerald-200);
+    --color-error: var(--color-red-300);
+    --color-error-light: var(--color-red-200);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist);
+}
+
+:root {
+  interpolate-size: allow-keywords;
+}
+
+html {
+    @apply scroll-smooth text-typography;
+}
+
+/* Prose theme */
+
+@utility prose-eolas {
+  --tw-prose-body: var(--color-typography);
+  --tw-prose-headings: var(--color-typography);
+  --tw-prose-lead: var(--color-typography);
+  --tw-prose-links: var(--color-typography);
+  --tw-prose-bold: var(--color-typography);
+  --tw-prose-counters: var(--color-typography);
+  --tw-prose-bullets: var(--color-typography-light);
+  --tw-prose-hr: var(--color-muted-dark);
+  --tw-prose-quotes: var(--color-typography);
+  --tw-prose-quote-borders: var(--color-muted-dark);
+  --tw-prose-captions: var(--color-typography);
+  --tw-prose-code: var(--color-typography);
+  --tw-prose-pre-code: var(--color-muted-light);
+  --tw-prose-pre-bg: var(--color-typography);
+  --tw-prose-th-borders: var(--color-muted-dark);
+  --tw-prose-td-borders: var(--color-muted);
+  --tw-prose-invert-body: var(--color-muted);
+  --tw-prose-invert-headings: var(--color-white);
+  --tw-prose-invert-lead: var(--color-muted-dark);
+  --tw-prose-invert-links: var(--color-white);
+  --tw-prose-invert-bold: var(--color-white);
+  --tw-prose-invert-counters: var(--color-typography-light);
+  --tw-prose-invert-bullets: var(--color-typography);
+  --tw-prose-invert-hr: var(--color-typography);
+  --tw-prose-invert-quotes: var(--color-muted-light);
+  --tw-prose-invert-quote-borders: var(--color-typography);
+  --tw-prose-invert-captions: var(--color-typography-light);
+  --tw-prose-invert-code: var(--color-white);
+  --tw-prose-invert-pre-code: var(--color-muted-dark);
+  --tw-prose-invert-pre-bg: rgb(0 0 0 / 50%);
+  --tw-prose-invert-th-borders: var(--color-typography);
+  --tw-prose-invert-td-borders: var(--color-typography);
+}
+
+/* Grids + Layouts */
+
+@utility grid-auto-sidebar {
+  grid-template-columns: minmax(1rem, 20rem) minmax(35ch, 1fr) minmax(1rem, 20rem);
+}
+
+@utility grid-auto-fit-sm {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+@utility grid-auto-fit-md {
+  grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+}
+
+@utility grid-auto-fill-md {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+@utility grid-auto-fit-lg {
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+}
+
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    currentColor,
+    currentColor 1px,
+    transparent 0,
+    transparent 11px
+  );
+}
+
+/* Backgrounds and Masks */
+
+@utility grid-background {
+  background-image: url('/assets/grid-pattern.png');
+  background-color: currentColor;
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+}
+
+@utility mask-sm {
+  mask-image: radial-gradient(ellipse at 60% 30%, black 10%, transparent 40%);
+}
+
+@utility mask-md {
+  mask-image: radial-gradient(ellipse at 60% 40%, black 10%, transparent 60%);
+}
+
+@utility mask-lg {
+  mask-image: radial-gradient(ellipse at 60% 40%, black 10%, transparent 80%);
+}
+
+@utility mask-linear {
+  mask-image: linear-gradient(to top, transparent 25%, black 75%);
+}
+
+@utility hatched-background {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      currentColor 0,
+      currentColor 5%,
+      transparent 0,
+      transparent 50%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      currentColor 0,
+      currentColor 5%,
+      transparent 0,
+      transparent 50%
+    );
+  background-size: 0.5rem 0.5rem;
+}
+
+@utility dotted-background {
+  background-image: radial-gradient(circle, currentColor 10%, transparent 11%);
+  background-size: 1em 1em;
+}
+
+@utility mask-radial {
+  -webkit-mask-image: radial-gradient(
+    ellipse at 40% 40%,
+    black 0%,
+    transparent 70%
+  );
+  mask-image: radial-gradient(ellipse at 40% 40%, black 0%, transparent 70%);
+}
+
+/* SIDEBAR */
+
+[data-collapse] {
+    transform: translateX(-100%);
+    transition-property: all;
+    transition-duration: 300ms;
+
+}
+
+div[data-sidebar]:not([data-collapse]) {
+    transition-property: all;
+    transition-duration: 300ms;
+}
+
+[data-collapse] > div {
+    opacity: 0;
+    visibility: hidden;
+}
+
+[data-collapse] svg {
+    @apply rotate-180;
+}
+
+aside:not([data-collapse]) > div {
+    opacity: 0;
+    visibility: hidden;
+     /* Delay visibility hiding by the duration of the opacity fade */
+    @media (prefers-reduced-motion: no-preference) {
+        animation: fadeIn .2s ease-in-out .125s forwards;
+    }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; visibility: visibile; }
+  100% { opacity: 1; visibility: visible; }
+}
+
+.grid-auto-sidebar:has([data-collapse]) {
+    grid-template-columns: minmax(1rem, 2rem) minmax(35ch, 1fr) minmax(1rem, 20rem);
+    @media (prefers-reduced-motion: no-preference) {
+        transition-property: all;
+        transition-duration: 300ms;
+    }
+}
+
+.grid-auto-sidebar {
+    @media (prefers-reduced-motion: no-preference) {
+        transition-property: all;
+        transition-duration: 300ms;
+    }
+}
+
+/* Tabs Block */
+
+[data-block='tabs'] [data-active='false'] {
+  @apply hidden;
+}
+
+[data-block='tabs'] a[aria-selected='true'] {
+  @apply border-highlight text-typography;
+}
+
+/* Flashcards */
+
+@media (prefers-reduced-motion: no-preference) {
+    :not([data-block="flashcard"]) [popover] {
+      /* Exit state (hidden) */
+      opacity: 0;
+      transform: translateY(-20px);
+      /* Transition properties: allow-discrete is critical */
+      transition:
+        opacity 0.1s,
+        transform 0.15s,
+        display 0.15s allow-discrete,
+        overlay 0.15s allow-discrete;
+    }
+
+    [data-block="flashcard"] [popover] {
+      /* Exit state (hidden) */
+      opacity: 0;
+      backface-visibility: hidden;
+      transform-style: preserve-3d; /* Enables 3D transforms for children */
+      transform: rotateY(180deg); /* Triggers the flip */
+      /* Transition properties: allow-discrete is critical */
+      transition:
+        opacity 0.45s,
+        transform .45s,
+        display 0s allow-discrete,
+        overlay 0s allow-discrete;
+    }
+
+    :not([data-block="flashcard"]) [popover]:popover-open {
+      opacity: 1;
+      transform: translateY(0);
+      /* Entry starting state (used only for the initial open transition) */
+      @starting-style {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+    }
+}
+
+[data-block="flashcard"] [popover]:popover-open {
+  @apply not-sr-only w-full;
+}
+
+[data-ease] {
+    @apply outline-4 outline-transparent outline-offset-2;
+}
+
+[data-block="flashcard"].answered {
+    @apply opacity-50 pointer-events-none;
+}
+
+/*[data-ease="easy"] {
+    @apply outline-success-light;
+}
+
+[data-ease="medium"] {
+    @apply outline-accent;
+}
+
+[data-ease="hard"] {
+    @apply outline-error;
+}*/
+
+/* Flashcard Filter */
+
+div:has(input[value="easy"]:checked) [data-block="flashcard"]:not([data-ease="easy"]) {
+    @apply hidden;
+}
+
+div:has(input[value="medium"]:checked) [data-block="flashcard"]:not([data-ease="medium"]) {
+    @apply hidden;
+}
+
+div:has(input[value="hard"]:checked) [data-block="flashcard"]:not([data-ease="hard"]) {
+    @apply hidden;
+}
+/* Data-complete button */
+
+/*[data-correct='true'], [data-correct='false'] svg[data-name="incorrect"] {
+    @apply hidden;
+}*/
+
+select,
+::picker(select) {
+  appearance: base-select;
+}
+* {
+  box-sizing: border-box;
+}
+
+select:hover,
+select:focus-visible {
+  @apply bg-muted-light;
+}
+select::picker-icon {
+  @apply text-typography;
+}
+select::picker-icon {
+content: "\2039 \203A"; /* Example Unicode for 'home' */
+rotate: 90deg;
+}
+
+/*select:open::picker-icon {
+  rotate: 180deg;
+}*/
+::picker(select) {
+  border: none;
+}
+option {
+  display: flex;
+  justify-content: flex-start;
+  gap: 20px;
+
+  transition: 0.4s;
+}
+option:first-of-type {
+  border-radius: 8px 8px 0 0;
+}
+
+option::checkmark {
+    content: "\2039";
+}
+
+option:last-of-type {
+  border-radius: 0 0 8px 8px;
+}
+
+::picker(select) {
+  border-radius: 8px;
+}
+
+option:not(option:last-of-type) {
+  border-bottom: none;
+}
+option:nth-of-type(odd) {
+  @apply bg-background;
+}
+
+option:hover,
+option:focus {
+  background: plum;
+}
+
+option:checked {
+  font-weight: bold;
+}
+option::checkmark {
+  order: 1;
+  margin-left: auto;
+}
+::picker(select) {
+  opacity: 0;
+  transition: all 0.4s allow-discrete;
+}
+:open::picker(select) {
+  opacity: 1;
+}
+@starting-style {
+  :open::picker(select) {
+    opacity: 0;
+  }
+}
+::picker(select) {
+    top: calc(anchor(bottom) + 4px);
+    left: anchor(0%);
+}
+@supports not (appearance: base-select) {
+  body::before {
+    content: "Your browser does not support `appearance: base-select`.";
+    color: black;
+    background-color: wheat;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 40%;
+    text-align: center;
+    padding: 1rem 0;
+    z-index: 1;
+  }
+}
+
+button[data-completed="true"] > svg[data-icon="check"] {
+    display: flex;
+}
+
+li[data-correct="true"] [data-icon="check"], li[data-correct="false"] [data-icon="close"] {
+    display: block;
+}
+
+li[data-completed="true"] button {
+    display: none;
+    height: 0;
+}
+
+li[data-completed="true"] label[data-answer="true"] {
+    @apply outline-2 outline-offset-2 outline-success-light;
+}
+
+li:has(details[open]) label[data-answer="true"] {
+    @apply outline-2 outline-offset-2 outline-success-light;
+}
+
+label[data-answer="true"]
+
+li:not([data-completed="true"]) button {
+    display: block;
+    height: auto;
+    margin-top: 2rem;
+}
+
+li[data-correct="false"] [data-icon="close"] {
+    display: block;
+}
+
+ol[data-component="counter"] {
+    @apply [counter-reset:li];
+}
+
+ol[data-component="counter"] li {
+    @apply relative text-center pt-20 px-0 text-muted-dark duration-300 transition-colors;
+}
+
+ol[data-component="counter"] li::before {
+    @apply duration-300 transition-colors absolute top-0 bottom-0 bg-muted rounded-full aspect-square h-8 flex items-center justify-center left-[calc(50%-1rem)] text-center font-bold content-[counter(li)] [counter-increment:li] leading-8;
+}
+
+ol[data-component="counter"] li[data-progress] {
+    @apply text-typography duration-300 transition-colors;
+}
+
+ol[data-component="counter"] li[data-progress]::before {
+    @apply bg-highlight duration-300 transition-colors;
+}
+
+ol[data-component="counter"] li[data-progress]:not(:first-of-type)::after {
+    @apply absolute top-4 flex items-center h-px left-[calc(-50%+1rem)] border-t border-t-highlight content-[''] w-[calc(100%-4rem)] duration-400 transition-all;
+}
+
+ol[data-component="counter"] li:not([data-progress]):not(:first-of-type)::after {
+    @apply content-[''] absolute top-4 flex items-center h-px border-t border-t-highlight duration-400 transition-all w-0 left-[calc(-50%+1rem)];
+}
+
+/* Progress bar */
+
+progress {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  @apply border border-accent-dark h-2 rounded-full overflow-clip w-full;
+}
+
+/* WebKit/Blink Track */
+progress::-webkit-progress-bar {
+  @apply bg-accent-light;
+}
+
+/* WebKit/Blink Fill */
+progress::-webkit-progress-value {
+  @apply bg-accent-dark;
+}
+
+/* Firefox Fill */
+progress::-moz-progress-bar {
+  @apply bg-accent-dark;
+}

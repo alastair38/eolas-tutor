@@ -1,0 +1,36 @@
+---
+import Layout from '@layouts/Layout.astro';
+import SectionLayout from '@layouts/SectionLayout.astro';
+import Sidebar from '@components/Sidebar.astro';
+import Grid from '@components/Grid.astro';
+import SidebarSection from '@components/SidebarSection.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import SectionCard from '@components/SectionCard.astro';
+import H1 from '@components/H1.astro';
+import Separator from '@components/Separator.astro';
+import SectionSwitcher from '@components/SectionSwitcher.astro';
+import { quizCountBySection } from '@helpers/index';
+
+const quizCount = await quizCountBySection();
+
+---
+
+<Layout>
+    <SectionLayout>
+        <Fragment slot="left-sidebar">
+            <Sidebar>
+                <SidebarSection title="Sections">
+                    <SectionSwitcher currentSection='Choose section' quizzes={true} />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+        <Fragment>
+            <Breadcrumbs isSection={true} />
+            <H1 variant='section' text='Quizzes' />
+            <Grid>
+                {quizCount.map(([key, value]) =>
+                <SectionCard type='quizzes' key={key} value={value.toString()} buttonText="View Quizzes" />)}
+            </Grid>
+        </Fragment>
+    </SectionLayout>
+</Layout>

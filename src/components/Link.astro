@@ -1,0 +1,27 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'a'> {
+  href: string,
+  text: string,
+  variant?: 'default' | 'button' | 'icon' | 'pagination' | 'flashcard' | 'quiz'
+}
+
+const {href, text, variant = 'default', ...rest } = Astro.props;
+---
+
+<a class:list={[
+    'duration-300 transition-colors flex items-center group',
+    variant === 'default' && 'underline hover:text-typography-light focus-visible:text-typography-light focus-visible:no-underline hover:no-underline',
+    variant === 'button' && 'px-3 py-1 capitalize w-fit hover:outline-typography outline-transparent outline-2 outline-offset-2 rounded-md bg-typography text-background',
+    variant === 'quiz' && 'px-8 py-16 text-xl justify-center font-black gap-2',
+    variant === 'flashcard' && 'px-8 py-16 text-xl justify-center font-black gap-2',
+    variant === 'pagination' && 'p-2 w-9 h-9 relative rounded-full bg-muted justify-center transition-transform no-underline after:bg-typography-dark after:text-background hover:after:py-1 after:text-xs after:px-2 after:rounded-full after:w-max after:absolute after:-top-8 hover:after:content-[attr(data-title)]',
+    rest.class
+  ]} href={href} {...rest}>
+      {variant === 'flashcard' && <Icon class="text-3xl transition-colors group-hover:text-typography" name="flashcard-alt" />}
+      {variant === 'quiz' && <Icon class="text-3xl transition-colors group-hover:text-typography" name="quiz" />}
+      {variant === 'pagination' ? <span class="sr-only">{text}</span> : text}
+    <slot />
+    {variant === 'icon' && <Icon class="text-xl transition-transform group-hover:translate-x-1" name="chevron-right" />}
+</a>

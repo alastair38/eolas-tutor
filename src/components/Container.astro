@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+export interface Props
+  extends HTMLAttributes<'div' | 'section' | 'article'> {
+    tag?: HTMLTag;
+}
+
+const { tag: Element = 'div', ...rest } = Astro.props;
+---
+
+<Element class:list={['max-w-7xl mx-auto space-y-16 bg-white border-2 shadow-xl border-muted-light text-typography rounded-md p-12', rest.class]} {...rest}>
+    <slot/>
+</Element>

@@ -1,0 +1,45 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  topics: CollectionEntry<'docs'>[],
+  current?: CollectionEntry<'docs'>,
+  activeTopic?: string,
+  flashcards?: boolean,
+  quizzes?: boolean,
+}
+
+const { topics, current, flashcards = false, quizzes = false, activeTopic } = Astro.props;
+
+
+---
+
+<div class="mx-auto">
+    <button class="flex capitalize min-w-64 justify-between px-3 py-1 rounded-md border border-muted w-fit cursor-pointer items-center gap-1" popovertarget="topic-switcher">
+        {current ? current.data.title : 'Choose topic'}<Icon name="chevrons-up-down"/>
+    </button>
+
+    <nav aria-label="topic switcher">
+        <ul class=" bg-background mt-2 space-y-1 min-w-64 px-3 py-1 rounded-md border border-muted [position-area:bottom]" id="topic-switcher" popover="auto">
+            {topics.map(topic =>
+            <li>
+                {flashcards ?
+                <a class="flex items-center gap-1 justify-between" href=`/flashcards/${topic.id}`>
+                  {topic.data.title}
+                  {activeTopic && `/${activeTopic}` === `/${topic.id}` && <Icon name="check"/>}
+                </a>
+                : quizzes ?
+                <a class="flex items-center gap-1 justify-between" href=`/quizzes/${topic.id}`>
+                  {topic.data.title}
+                  {activeTopic && `/${activeTopic}` === `/${topic.id}` && <Icon name="check"/>}
+                </a> :
+                <a class="flex items-center gap-1 justify-between" href=`/${topic.id}`>
+                 {topic.data.title}
+                  {activeTopic && `/${activeTopic}` === `/${topic.id}` && <Icon name="check"/>}
+                </a>
+                }
+            </li>)}
+        </ul>
+    </nav>
+</div>

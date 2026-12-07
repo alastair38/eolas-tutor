@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'ul'> {
+  typeText: string,
+  statsText: string,
+}
+
+const { typeText = "Topic", statsText = "Progress", ...rest } = Astro.props;
+---
+
+<ul id="topic-progress" class:list={["border border-muted rounded-md flex flex-col p-12", rest.class]} {...rest}>
+    <li class="grid grid-cols-2 border-b border-b-muted gap-12 mb-6 text-lg font-black">
+        <span>{typeText}</span><span>{statsText}</span>
+    </li>
+</ul>
+
+
+<script>
+import { createTopicsProgressList } from '@helpers/dashboard';
+createTopicsProgressList();
+</script>

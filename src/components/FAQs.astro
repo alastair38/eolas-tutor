@@ -1,0 +1,160 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  heading: string;
+  description?: string;
+  faqs: {
+    title: string;
+    contents: string;
+    }[]
+}
+
+const { heading = 'FAQs', faqs, description } = Astro.props;
+---
+
+<div
+  class:list={[
+    'my-16 border-t pt-8  border-t-muted-light relative',
+  ]}
+  data-block="faqs"
+>
+
+    <div
+      data-block={1}
+      class:list={[
+        'mx-auto max-w-content',
+      ]}
+    >
+         <Icon name="faqs" class=" bg-highlight absolute -top-4 left-[calc(50%-1rem)] w-8 h-8 text-4xl p-1 rounded-full" />
+      {
+        heading && (
+          <h3 class="mt-0 mb-0 font-black">
+            {heading}
+          </h3>
+        )
+      }
+      {
+        description && (
+          <p class="mt-3 text-sm md:text-base">{description}</p>
+        )
+      }
+      {
+        faqs &&
+          faqs.map((faq, i) => (
+            <details
+              id={`detail-${i}`}
+              class="mt-2 rounded-md border border-muted overflow-hidden group"
+              open={i === 0 ? true : false}
+              data-visible={i === 0 ? true : false}
+            >
+              <summary
+                data-id={`detail-${i}`}
+                class="flex ml-3 my-3 text-sm md:text-base marker:hidden cursor-pointer leading-normal items-center gap-2 group"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="-mr-1 h-5 w-5 pointer-events-none fill-current opacity-75 transition-transform duration-300 group-open:rotate-90"
+                  xmlns="https://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M12.95 10.707l.707-.707L8 4.343 6.586 5.757 10.828 10l-4.242 4.243L8 15.657l4.95-4.95z" />
+                </svg>
+                {faq.title}
+              </summary>
+              <div class="px-3 pt-2 pb-3 border-t space-y-3 text-sm md:text-base border-muted">
+                {faq.contents && <p>{faq.contents}</p>}
+
+              </div>
+            </details>
+          ))
+      }
+  </div>
+</div>
+
+<style>
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    transition:
+      block-size 300ms,
+      content-visibility 300ms;
+    transition-behavior: allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+</style>
+
+<script is:inline>
+  let activedetailValue = 0;
+
+  const details = document.querySelectorAll('details');
+  const detailsLength = details.length;
+  // const panels = document.querySelectorAll('[role="detailpanel"]');
+
+  function setDetailsState(detailNo, e) {
+    details.forEach(detail => {
+      if (detail.id === e.target.id) {
+        details[detailNo].setAttribute('open', false);
+      } else {
+        e.target.setAttribute('open', true);
+      }
+      details[detailNo].focus();
+    });
+  }
+
+  function keyboardNav(e) {
+    const detailId = e.target.id.split('-');
+    let detailNo = Number(detailId[1]);
+
+    switch (e.keyCode) {
+      case 37:
+        if (detailNo === 0) {
+          detailNo = detailsLength - 1;
+        } else {
+          detailNo = detailNo - 1;
+        }
+
+        setDetailsState(detailNo, e);
+
+        break;
+      case 39:
+        if (detailNo + 1 === detailsLength) {
+          detailNo = 0;
+        } else {
+          detailNo = detailNo + 1;
+        }
+
+        setDetailsState(detailNo, e);
+
+        break;
+    }
+  }
+
+  details.forEach(detail => {
+    detail.addEventListener('keydown', e => {
+      keyboardNav(e);
+    });
+    detail.addEventListener('click', e => {
+      details.forEach(detail => {
+        if (detail.id !== e.target.getAttribute('data-id')) {
+          detail.open = false;
+        }
+      });
+
+      // panels.forEach(panel => {
+      //   const labelledBy = panel.getAttribute('aria-labelledby');
+      //   if (labelledBy === detail.id) {
+      //     panel.dataset.active = true;
+      //   } else {
+      //     panel.dataset.active = false;
+      //   }
+      // });
+    });
+  });
+</script>

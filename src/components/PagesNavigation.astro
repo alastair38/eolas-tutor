@@ -1,0 +1,49 @@
+---
+import { Icon } from 'astro-icon/components';
+import Link from '@components/Link.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  parentTopic?: CollectionEntry<'docs'>,
+  pages: CollectionEntry<'docs'>[],
+  section?: string,
+  topic?: string,
+  title: string
+}
+
+const { pages, title = 'Topic pages' } = Astro.props;
+---
+
+<nav aria-label={title} class="flex flex-col gap-2 min-w-64">
+    <!-- {parentTopic && <Link class="mt-2" variant="icon" href={`/${section}/${topic}`} text={`${parentTopic.data.title} index`} />} -->
+
+    <ol class="list-decimal">
+        {pages.map(doc => (
+          Astro.url.pathname === `/${doc.id}` ?
+          <li class="ml-4">
+              <span data-pageid={doc.id} class="flex items-center gap-2">{doc.data.title}
+                  <Icon class="hidden" name="check" />
+                  <!-- <span class="flex w-2 h-2 bg-success animate-pulse mt-1 rounded-full"></span> -->
+              </span>
+          </li> :
+          <li class="ml-4">
+              <Link data-pageid={doc.id} href={`/${doc.id}`} text={doc.data.title}>
+                    <Icon class="ml-2 hidden" name="check" />
+            </Link>
+          </li>
+        )
+        )}
+    </ol>
+</nav>
+
+<script>
+import { pagesProgress } from '@helpers/db';
+
+pagesProgress();
+// const allTopicIds = document.querySelectorAll('[data-topic-id]');
+// [...allTopicIds].map(el => {
+//   const topicId = el.getAttribute('data-topic-id');
+//   const status = topicId && localStorage.getItem(topicId);
+//   topicId && status === 'true' ? el.setAttribute('data-topic-status', "true") : el.setAttribute('data-topic-status', "false");
+// })
+</script>

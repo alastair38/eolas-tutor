@@ -1,0 +1,104 @@
+---
+import Layout from '@layouts/Layout.astro';
+import SectionLayout from '@layouts/SectionLayout.astro';
+import Sidebar from '@components/Sidebar.astro';
+import SidebarSection from '@components/SidebarSection.astro';
+import H1 from '@components/H1.astro';
+import H2 from '@components/H2.astro';
+import H3 from '@components/H3.astro';
+import Separator from '@components/Separator.astro';
+import QuizScoreCard from '@components/QuizScoreCard.astro';
+import List from '@components/List.astro';
+import Counter from '@components/Counter.astro';
+import QuizLayout from '@components/QuizLayout.astro';
+import TOC from '@components/TOC.astro';
+import SectionSwitcher from '@components/SectionSwitcher.astro';
+import TopicSwitcher from '@components/TopicSwitcher.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { render } from 'astro:content';
+import { getQuizzes, getSectionTopics } from '@helpers/index';
+
+const {id, topic, section} = Astro.params;
+
+const topics = await getSectionTopics(section);
+const parentTopic= topics.filter(obj => obj.id.includes(`${topic}`));
+
+export async function getStaticPaths() {
+  const quizzes = await getQuizzes();
+
+  return quizzes.map((quiz) => {
+
+    const section = quiz.data.topic.id.split('/')[0];
+    const topic = quiz.data.topic.id.split('/')[1];
+      return {
+        params: {
+          section: section,
+          topic: topic,
+          id: quiz.id
+        },
+        props: { quiz },
+      };
+    });
+}
+
+const { Content, headings } = await render(Astro.props.quiz); // or entry.render()
+
+const { data } = Astro.props.quiz;
+
+const total = data.questions.reduce((accumulator, question) => accumulator + question.mark, 0);
+---
+
+<Layout>
+    <SectionLayout tag="article">
+        <Fragment slot="left-sidebar">
+            <Sidebar>
+                <SidebarSection title="Sections">
+                    <SectionSwitcher currentSection={data.section.id} quizzes={true} />
+                </SidebarSection>
+                <Separator />
+                <SidebarSection title="Topics">
+                    <TopicSwitcher topics={topics} current={parentTopic[0]} activeTopic={`${section}/${topic}`} quizzes={true} />
+                </SidebarSection>
+                <Separator />
+                <SidebarSection>
+                    <QuizScoreCard quizId={id} quizTitle={data.title} quizTopic={data.topic.id} total={total} />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+        <Fragment>
+            <Breadcrumbs isSection={true} quizzes={true} section={section} topic={topic} />
+
+            <H1 variant='section' class="border-b border-b-muted" text={data.title} />
+
+            <div class="mx-auto space-y-6 relative">
+
+                {data.description && <p class="max-w-[90ch]">{data.description}</p>}
+                <QuizLayout data-quiz={id} data-quiztitle={data.title} data-quiztopic={data.topic.id} data-total={total} questions={data.questions} id={id}/>
+                <Content components={{ h2: H2, h3: H3, ul: List, ol: Counter }}/>
+            </div>
+        </Fragment>
+        <Fragment slot="right-sidebar">
+            <div class="sticky top-0 flex flex-col space-y-8 px-12 py-4">
+                {headings && headings.length !== 0 &&
+                   <TOC headings={headings} />
+                }
+            </div>
+        </Fragment>
+    </SectionLayout>
+</Layout>
+
+<script>
+
+// On page load, get UI element references
+const incorrectBtns: NodeListOf<HTMLButtonElement> = document.querySelectorAll('[data-action="incorrect"]');
+const correctBtns: NodeListOf<HTMLButtonElement> = document.querySelectorAll('[data-action="correct"]');
+const quizMeta = document.querySelector('[data-quiz]');
+const scoreDisplay = document.getElementById('score');
+//const reset = document.querySelector('#reset');
+const key = quizMeta?.getAttribute('data-quiz');
+const total = quizMeta?.getAttribute('data-total');
+const totalKey = `${key}-total-${total}`;
+const progressKey = `${key}-progress`;
+
+
+</script>

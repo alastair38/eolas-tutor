@@ -1,0 +1,116 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import QA from '@components/QA.astro';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'ol'> {
+  questions: CollectionEntry<'quiz'>['data']['questions'];
+  id: string;
+}
+
+const { questions, id, ...rest } = Astro.props;
+
+const total = questions.reduce((accumulator, question) => accumulator + question.mark, 0);
+---
+
+<ol class="p-0 m-0" {...rest}>
+{questions.map((question, index) =>
+  <li data-question={index} data-completed={false} data-correct="null" class="list-none group flexitems-center gap-6 mt-0 mb-0 py-12 border-b border-b-muted-light">
+      <div class="flex items-center gap-6 peer">
+      <span class="w-8 h-8 rounded-full font-bold flex items-center justify-center bg-accent">{index + 1}</span>
+
+          {question && !question.multipleChoice && question.textQuestion &&
+          <QA question={question.textQuestion} answer={question.answer} quiz={index} mark={question.mark} />
+          }
+          {question.multipleChoice &&
+          <div class="flex-1 border border-muted p-6 rounded-md">
+          <p>{question.textQuestion}</p>
+          <div class="flex w-full items-center gap-8 my-6">
+              {question.multipleChoice.map((choice, i) =>
+
+                  <label class="flex w-full justify-center gap-2 cursor-pointer has-[input:checked]:bg-success-light items-center rounded-md border border-muted px-3 py-2" data-answer={question.answer.toString() === choice.label ? 'true' : 'false'}>
+                      <span class="flex w-6 h-6 capitalize text-sm font-black items-center justify-center bg-success-light rounded-full">{choice.label}</span>
+                      <span>{choice.option}</span>
+                      <input class="sr-only group" id={`question-${index}-option-${i}`} name={`question-${index}-option`} type="radio" value={choice.option} />
+                  </label>
+
+              )}
+          </div>
+          {question.answer &&
+          <QA question='Answer' answer={question.answer} quiz={index} mark={question.mark} />
+          }
+          </div>}
+          </div>
+
+          <div class="flex justify-end items-center gap-2 h-0 invisible text-sm peer-has-open:mt-6 peer-has-open:visible">
+              <button data-action="correct" class="px-3 bg-success-light py-1 rounded-md disabled:pointer-events-none disabled:opacity-50" data-mark={question.mark} data-question=`${index}-${id}`>Correct</button>
+          <button data-action="incorrect" class="px-3 py-1 rounded-md bg-error disabled:pointer-events-none disabled:opacity-50" data-mark={question.mark} data-question=`${index}-${id}`>Incorrect</button>
+          </div>
+
+
+
+  </li>)}
+</ol>
+
+<script>
+import { setQuizProgress, updateQuizProgress, updateQuestionStatus } from "@helpers/quiz";
+
+const quizMeta = document.querySelector('[data-quiz]') as HTMLOListElement;
+const id = quizMeta?.getAttribute('data-quiz');
+const totalMarks = quizMeta?.getAttribute('data-total');
+const quizTitle = quizMeta?.dataset.quiztitle || '';
+const quizTopic = quizMeta?.dataset.quiztopic || '';
+const incorrectBtns: NodeListOf<HTMLButtonElement> = document.querySelectorAll('[data-action="incorrect"]');
+const correctBtns: NodeListOf<HTMLButtonElement> = document.querySelectorAll('[data-action="correct"]');
+
+setQuizProgress(id!, Number(totalMarks));
+
+// const updateQuizProgress = async (id: string, totalMarks: number, questionMarks: number, correct: boolean) => {
+// const quiz = await getQuiz(id);
+// const updatedScore = correct ? quiz[0].currentScore + Number(questionMarks) : quiz[0].currentScore;
+// quiz.length > 0
+//   ? await db.quizzes.update(id, { totalMarks: totalMarks, currentScore: updatedScore })
+//   : await db.quizzes.add({ id: id, totalMarks: totalMarks, currentScore: 0 })
+// }
+
+incorrectBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const questionId = btn.getAttribute('data-question');
+
+    if(!questionId) {
+      return;
+    }
+
+    btn.disabled = true;
+    const prev = btn.previousElementSibling as HTMLButtonElement
+    prev.disabled = true;
+
+    updateQuestionStatus(questionId, true, false, id!, quizTitle, quizTopic);
+
+    // updateUI(questionId, progressKey, false);
+  });
+});
+
+correctBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mark = btn.getAttribute('data-mark');
+    // const total = localStorage.getItem(totalKey);
+    const questionId = btn.getAttribute('data-question');
+    if(!mark || !questionId) {
+      return;
+    }
+
+    btn.disabled = true;
+    const next = btn.nextElementSibling as HTMLButtonElement;
+    next.disabled = true;
+
+    updateQuestionStatus(questionId, true, true, id!, quizTitle, quizTopic);
+    updateQuizProgress(id!, Number(totalMarks), Number(mark), true );
+    //setQuizProgress(id!, Number(totalMarks));
+
+    // updateUI(questionId, progressKey, true);
+    // updateScore(total, mark, totalKey, scoreDisplay);
+  });
+});
+
+</script>

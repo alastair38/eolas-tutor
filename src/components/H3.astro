@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'h3'> {
+  text: string,
+  variant?: 'default' | 'medium' | 'large',
+  weight?: 'default' | 'light',
+}
+
+const {text, variant = 'default', weight = 'default', ...rest } = Astro.props;
+---
+
+<h3 class:list={[
+    '',
+    variant === 'default' && 'text-lg md:text-xl ',
+    variant === 'medium' && '',
+    variant === 'large' && '',
+    weight === 'default' ? 'font-black' : 'font-bold',
+    rest.class
+  ]} {...rest}>
+    {text}
+    <slot/>
+</h3>

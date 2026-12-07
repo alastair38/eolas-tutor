@@ -1,0 +1,45 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  currentSection: string,
+  flashcards?: boolean,
+  quizzes?: boolean,
+  docs?: CollectionEntry<'docs'>[],
+}
+const sectionDocs: CollectionEntry<'docs'>[] = await getCollection('docs', ({ id }: {id: string}) => id.split('/').length === 1);
+const {currentSection, flashcards = false, quizzes = false, docs } = Astro.props;
+---
+
+<div class="mx-auto">
+    <button class="flex capitalize min-w-64 justify-between px-3 py-1 rounded-md border border-muted w-fit cursor-pointer items-center gap-1" popovertarget="section-switcher">
+        {currentSection}<Icon name="chevrons-up-down"/>
+    </button>
+
+    <nav aria-label="section switcher">
+        <ul class=" bg-background mt-2 space-y-1 min-w-64 px-3 py-1 rounded-md border border-muted [position-area:bottom]" id="section-switcher" popover="auto">
+
+            {sectionDocs.map(section =>
+            <li>
+                {flashcards ?
+                <a class="flex items-center gap-1 justify-between" href=`/flashcards/${section.id}`>
+                  {section.data.title}
+                  {`/${currentSection}` === `/${section.id}` && <Icon name="check"/>}
+                </a>
+                : quizzes ?
+                <a class="flex items-center gap-1 justify-between" href=`/quizzes/${section.id}`>
+                  {section.data.title}
+                  {`/${currentSection}` === `/${section.id}` && <Icon name="check"/>}
+                </a> :
+                <a class="flex items-center gap-1 justify-between" href=`/${section.id}`>
+                  {section.data.title}
+                  {`/${currentSection}` === `/${section.id}` && <Icon name="check"/>}
+                </a>
+                }
+
+            </li>)}
+        </ul>
+    </nav>
+</div>

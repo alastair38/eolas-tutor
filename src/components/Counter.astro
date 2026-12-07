@@ -1,0 +1,79 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+interface Props extends HTMLAttributes<'h1'> {
+  variant?: 'default' | 'medium' | 'large'
+}
+
+const {variant = 'default', ...rest } = Astro.props;
+---
+<div class="my-16 border-t pt-8 border-t-muted-light relative" data-block="counter">
+    <Icon name="reasoning-steps" class=" bg-highlight absolute -top-4 left-[calc(50%-1rem)] w-8 h-8 text-4xl p-2 rounded-full" />
+<ol data-component="counter" class:list={[
+    'list-none py-4 px-4 border-2 border-muted rounded-md grid grid-cols-3 gap-6 place-content-center',
+    variant === 'default' && '',
+    variant === 'medium' && 'bg-success',
+    variant === 'large' && '',
+    rest.class]} {...rest}>
+    <slot/>
+</ol>
+
+<div class="flex gap-6 w-fit mx-auto">
+    <button class="cursor-pointer disabled:opacity-50" data-action="prev">
+       <Icon name="chevron-left" class=" bg-highlight w-8 h-8 text-4xl p-2 rounded-full" />
+       <span class="sr-only">Previous Step</span>
+    </button>
+    <button class="cursor-pointer" data-action="reset">
+        <Icon name="reset" class=" bg-muted w-8 h-8 text-4xl p-2 rounded-full" />
+        <span class="sr-only">reset</span>
+    </button>
+    <button class="cursor-pointer disabled:opacity-50" data-action="next">
+        <Icon name="chevron-right" class=" bg-highlight w-8 h-8 text-4xl p-2 rounded-full" />
+        <span class="sr-only">Next Step</span>
+    </button>
+</div>
+</div>
+<script>
+
+    const items = document.querySelectorAll('[data-component="counter"] li');
+    const next = document.querySelector('[data-action="next"]') as HTMLButtonElement;
+    const prev = document.querySelector('[data-action="prev"]') as HTMLButtonElement;
+    const reset = document.querySelector('[data-action="reset"]') as HTMLButtonElement;
+
+    items && items[0].setAttribute('data-progress', '1');
+
+    let count = 1;
+    prev.disabled = true;
+
+    next?.addEventListener('click', function() {
+
+        count++;
+        items[count - 1].setAttribute('data-progress', (count).toString());
+        prev.disabled = false;
+
+        if(count === items.length) {
+          next.disabled = true;
+        }
+    })
+
+    prev?.addEventListener('click', function() {
+
+      items[count - 1].removeAttribute('data-progress');
+      count--;
+      next.disabled = false;
+
+      if(count === 1) {
+        prev.disabled = true;
+        next.disabled = false;
+        count = 1;
+      }
+    })
+
+    reset?.addEventListener('click', function() {
+      items.forEach((item, i) => i !== 0 && item.removeAttribute('data-progress'));
+      prev.disabled = true;
+      next.disabled = false;
+      count = 1;
+    })
+
+</script>

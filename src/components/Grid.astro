@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+export interface Props
+  extends HTMLAttributes<'div' | 'section' | 'article'> {
+    type?: 'fit' | 'fit-lg',
+    gap?: 'default' |'small' | 'large'
+    tag?: HTMLTag;
+}
+
+const { type = 'fit', gap = 'default', tag: Element = 'div', ...rest } = Astro.props;
+---
+
+<Element class:list={['grid', type === 'fit' ? 'grid-auto-fit-md' : 'grid-auto-fit-md md:grid-auto-fit-lg', gap === 'small' && 'gap-4 md:gap-6', gap === 'default' && 'gap-8 md:gap-12', gap === 'large' && 'gap-12 md:gap-16', rest.class]} {...rest}>
+    <slot/>
+</Element>

@@ -1,0 +1,32 @@
+---
+import Link from '@components/Link.astro';
+import type { HTMLAttributes } from 'astro/types';
+import type { CollectionEntry } from 'astro:content';
+import H2 from './H2.astro';
+interface Props extends HTMLAttributes<'div'> {
+    id: string;
+    title: string;
+    description?: string;
+    questions: CollectionEntry<'quiz'>['data']['questions'];
+    topic?: CollectionEntry<'docs'>;
+    topicId: string;
+    size?: 'default' | 'small'
+}
+
+const { id, title, description, questions, topic, topicId, size = 'default', ...rest } = Astro.props;
+
+const total = questions.reduce((accumulator, question) => accumulator + question.mark, 0);
+---
+
+<article data-block="quiz" class:list={["relative flex flex-col gap-6 px-8 py-10 rounded-md border border-muted overflow-clip", size === 'small' ? 'w-60' : '']} {...rest}>
+    <H2 text={title} weight="light" variant='card' />
+
+    {description && <p class="text-sm mb-2">{description}</p>}
+
+    {topicId && <span aria-label={`Topics: ${topicId.split("/")[1]}`} class="absolute text-xs rounded-md capitalize px-3 py-1 bg-accent top-2 right-2">{topicId.split('/')[1]}</span>}
+    <div class="grid grid-cols-2 gap-3 place-content-center border-t pt-6 border-t-muted">
+    {questions.length && <span class="border rounded-md border-muted p-2 text-center">{questions.length} questions</span>}
+    {total && <span class="border rounded-md border-muted p-2 text-center">{total} marks</span>}
+    </div>
+    <Link class="mt-auto" href={`/quizzes/${id}`} text='View quiz' variant='button'/>
+</article>

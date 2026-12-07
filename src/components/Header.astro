@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+interface Props {
+  sections?: CollectionEntry<'docs'>[],
+  siteTitle?: string,
+}
+
+const { sections, siteTitle = 'éolas tutor' } = Astro.props;
+---
+
+
+<header class="min-h-22 z-10 py-8 flex items-center gap-8 max-w-7xl mx-auto justify-between font-bold w-full">
+    <a class="text-3xl font-black flex items-center gap-3 capitalize italic" href="/"><Icon name="education" class="text-5xl" />{siteTitle}</a>
+   	<ul class="flex items-center gap-6">
+        <button class="flex capitalize bg-white border px-3 w-fit rounded-md border-muted py-1 justify-between cursor-pointer items-center gap-1 hover:border-muted-dark duration-200 transition-colors" popovertarget="switcher">
+            Sections<Icon name="chevrons-up-down"/>
+        </button>
+
+            <ul class=" bg-background mt-2 space-y-1 w-40 flex-col flex items-center px-3 py-2 rounded-md border border-muted mr-13 [position-area:bottom]" id="switcher" popover="auto">
+
+                {sections && sections.map(section =>
+                <li>
+
+                    <a class="flex items-center gap-1 justify-between" href=`/${section.id}`>
+                      {section.data.title}
+                      {`${Astro.url.pathname}` === `/${section.id}` && <Icon name="check"/>}
+                    </a>
+
+
+                </li>)}
+            </ul>
+
+
+   		<li>
+             <a class="px-3 rounded-md border-muted bg-background hover:border-muted-dark duration-200 transition-colors gap-1 flex items-center py-1 border" href="/flashcards">
+                 Flashcards <Icon name="flashcard-alt"/>
+             </a>
+        </li>
+    	<li>
+            <a class="px-3 rounded-md border-muted bg-background hover:border-muted-dark duration-200 transition-colors gap-1 flex items-center py-1 border" href="/quizzes">
+                Quizzes <Icon name="quiz"/>
+            </a>
+        </li>
+   	</ul>
+</header>

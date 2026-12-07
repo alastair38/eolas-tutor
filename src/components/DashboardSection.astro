@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+export interface Props
+  extends HTMLAttributes<'div' | 'section' | 'article'> {
+    type?: 'fit' | 'fill',
+    gap?: 'default' |'small' | 'large'
+    tag?: HTMLTag;
+}
+
+const { type = 'fit', gap = 'default', tag: Element = 'section', ...rest } = Astro.props;
+---
+
+<Element class="min-h-72 space-y-6" {...rest}>
+    <slot/>
+</Element>

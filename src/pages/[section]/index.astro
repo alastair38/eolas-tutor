@@ -1,0 +1,71 @@
+---
+import Layout from '@layouts/Layout.astro';
+import PagesLayout from '@layouts/PagesLayout.astro';
+import Sidebar from '@components/Sidebar.astro';
+import SidebarSection from '@components/SidebarSection.astro';
+import SidebarNav from '@components/SidebarNav.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import ProseWrapper from '@components/ProseWrapper.astro';
+import H1 from '@components/H1.astro';
+import Separator from '@components/Separator.astro';
+import SectionSwitcher from '@components/SectionSwitcher.astro';
+import PagesNavigation from '@components/PagesNavigation.astro';
+import { render } from 'astro:content';
+import { getSectionTopics, getSections } from '@helpers/index';
+
+
+const {section} = Astro.params;
+
+const docs = await getSectionTopics(section);
+
+export async function getStaticPaths() {
+
+  const sections = await getSections();
+
+  return sections.map((section) => {
+      return {
+        params: { section: section.id },
+        props: { section },
+      };
+    });
+}
+
+const { Content } = await render(Astro.props.section);
+const { data } = Astro.props.section;
+
+---
+
+<Layout>
+    <PagesLayout>
+        <Fragment slot="left-sidebar">
+            <Sidebar>
+                <SidebarSection title="Sections">
+                    <SectionSwitcher currentSection={section} />
+                </SidebarSection>
+                <Separator />
+                <SidebarSection title="Topics">
+                    <PagesNavigation
+                        pages={docs}
+                        title='Topics'
+                    />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+        <Fragment>
+            <Breadcrumbs isSection={true} />
+            <div class="max-w-[90ch] mx-auto">
+                <H1 variant='section' text={data.title}  />
+                <ProseWrapper>
+                    <Content/>
+                </ProseWrapper>
+            </div>
+        </Fragment>
+        <Fragment slot="right-sidebar">
+            <Sidebar position='right'>
+                <SidebarSection title="Related">
+                    <SidebarNav section={section} />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+    </PagesLayout>
+</Layout>

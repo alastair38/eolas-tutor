@@ -1,0 +1,37 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes, HTMLTag } from 'astro/types';
+
+export interface Props
+  extends HTMLAttributes<'div' | 'section' | 'article'> {
+  // Accept any supported HTML/SVG element name
+  tag?: HTMLTag;
+}
+
+const {
+  tag: Element = 'article',
+} = Astro.props;
+---
+
+<main class="grid grid-cols4 grid-auto-sidebar border-y border-y-muted gap-x-12 bg-background">
+    <aside data-sidebar="left" class="border-r border-r-muted relative">
+        <button class="absolute z-100 text-typography-light cursor-pointer w-8 h-8 top-0 text-xl flex items-center justify-center -right-8" data-action="collapse"><Icon name="panel-close"/></button>
+        <slot name="left-sidebar" />
+     </aside>
+    <Element class="max-w-5xl py-6">
+        <slot />
+    </Element>
+    <aside class="border-l border-l-muted">
+        <slot name="right-sidebar" />
+    </aside>
+</main>
+
+<script>
+const collapse = document.querySelector('[data-action="collapse"');
+
+collapse?.addEventListener('click', function() {
+  collapse.classList.toggle('collapsed');
+  collapse.parentElement && collapse.parentElement.toggleAttribute('data-collapse')
+
+})
+</script>

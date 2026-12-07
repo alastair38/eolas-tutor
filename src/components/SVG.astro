@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+
+interface Props extends HTMLAttributes<'svg'> {
+  name: string;
+  caption?: string;
+}
+
+const { name, caption, ...rest } = Astro.props;
+---
+
+<figure class="py-16 border border-muted rounded-md group relative">
+    <Icon data-icon name={name} class:list={["w-1/2 duration-300 transition-all h-auto mx-auto", rest.class]} />
+    {caption && <figcaption class="text-center italic mt-6">{caption}</figcaption> }
+    <button aria-label="Zoom" data-action="zoom" class="absolute bottom-4 right-4 p-1">
+        <Icon class="text-2xl cursor-pointer" name="zoom-in" />
+        <Icon class="text-2xl cursor-pointer hidden" name="zoom-out" />
+    </button>
+</figure>
+
+
+<script>
+const zoomBtns = document.querySelectorAll('[data-action="zoom"]');
+
+zoomBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.parentElement?.toggleAttribute('data-zoom');
+    btn.firstElementChild?.classList.toggle('hidden');
+    btn.lastElementChild?.classList.toggle('hidden');
+  });
+});
+</script>
+
+<style>
+figure[data-zoom] > [data-icon] {
+    width: 70%;
+}
+</style>

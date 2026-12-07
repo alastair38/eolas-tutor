@@ -1,0 +1,94 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Sidebar from '@components/Sidebar.astro';
+import SidebarSection from '@components/SidebarSection.astro';
+import ProseWrapper from '@components/ProseWrapper.astro';
+import H1 from '@components/H1.astro';
+import Separator from '@components/Separator.astro';
+import SectionSwitcher from '@components/SectionSwitcher.astro';
+import PagesNavigation from '@components/PagesNavigation.astro';
+import SidebarNav from '@components/SidebarNav.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import TopicSwitcher from '@components/TopicSwitcher.astro';
+import PagesLayout from '@layouts/PagesLayout.astro';
+import { render } from 'astro:content';
+import { getSectionTopics, getTopics, getTopicDocs } from '@helpers/index';
+import ProgressCard from '@components/ProgressCard.astro';
+const {topic, section} = Astro.params;
+
+const docs = await getTopicDocs(topic)
+const sectionTopics = await getSectionTopics(section);
+
+export async function getStaticPaths() {
+  // const topics: CollectionEntry<'docs'>[] = await getCollection('docs', ({ id }: {id: string}) => id.split('/').length === 2 && id !== 'hello');
+  const topics = await getTopics();
+  return topics.map((topic) => {
+    const section = topic.id.split('/')[0];
+    const currentTopic = topic.id.split('/')[1];
+      return {
+        params: {
+          section: section,
+          topic: currentTopic
+        },
+        props: { topic },
+      };
+    });
+}
+
+const { Content } = await render(Astro.props.topic);
+const { data, id } = Astro.props.topic;
+---
+
+<Layout>
+    <PagesLayout>
+        <Fragment slot="left-sidebar">
+            <Sidebar>
+                <SidebarSection title="Sections">
+                    <SectionSwitcher currentSection={section} />
+                </SidebarSection>
+                <Separator />
+                <SidebarSection title="Topics">
+                    <TopicSwitcher topics={sectionTopics} current={Astro.props.topic} activeTopic={`${section}/${topic}`} />
+                </SidebarSection>
+                <Separator />
+                <SidebarSection title="Pages">
+                    <PagesNavigation
+                         pages={docs}
+                         title='Pages'
+                    />
+
+                </SidebarSection>
+                <Separator />
+                <SidebarSection>
+                    <ProgressCard title="Progress" data-topic-id={id} />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+        <Fragment>
+            <Breadcrumbs section={section} sectionText={section} />
+            <div class="max-w-[90ch] mx-auto">
+                <H1 variant='section' text={data.title}  />
+                <ProseWrapper>
+                     <Content/>
+                </ProseWrapper>
+            </div>
+        </Fragment>
+        <Fragment slot="right-sidebar">
+            <Sidebar position='right'>
+                <SidebarSection title="Related">
+                    <SidebarNav section={section} topic={topic} />
+                </SidebarSection>
+            </Sidebar>
+        </Fragment>
+    </PagesLayout>
+</Layout>
+
+<!-- <script>
+
+import { getTopicProgress } from '@helpers/db';
+const topic = document.querySelector('[data-topic-id]') as HTMLElement;
+const progressDisplay = document.querySelector('#percentage') as HTMLElement;
+const progress = topic && await getTopicProgress(topic.dataset.topicId!);
+progressDisplay.innerText = progress.length > 0 && progress[0].percentage + '%' || '0%';
+
+</script> -->

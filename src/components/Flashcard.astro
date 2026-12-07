@@ -1,0 +1,74 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+import Link from '@components/Link.astro';
+
+interface Props extends HTMLAttributes<'div'> {
+    id: string;
+    question: string;
+    answer: string;
+    topicId: string;
+    size?: 'default' | 'small'
+}
+
+const { id, question, answer, topicId, size = 'default', ...rest } = Astro.props;
+---
+
+<div data-id={id} data-topic={topicId} data-ease="" data-review="" data-block="flashcard" class:list={["relative shadow-lg aspect-video rounded-md border border-muted overflow-clip", size === 'small' ? 'w-60' : '']} {...rest}>
+    <button class="flex capitalize w-full h-full font-bold text-base md:text-lg justify-center p-2 cursor-pointer items-center gap-1" popovertarget={id}>
+        {question}
+        {topicId &&
+        <span class="absolute flex gap-2 text-xs top-2 right-2">
+            <span class="rounded-md px-3 py-1 bg-accent ">{topicId.split('/')[0]}</span>
+            <span class="rounded-md px-3 py-1 bg-accent">{topicId.split('/')[1]}</span>
+        </span>}
+    </button>
+    <div class:list={["border border-muted bg-accent-light rounded-md space-y-1 sr-only flex flex-col justify-center items-center aspect-video p-2 [position-area:center]", size === 'small' && 'w-60']} id={id} popover="auto">
+        <p class="text-pretty text-center text-base md:text-lg">{answer}</p>
+        <Link class="absolutebottom-2 left-2 text-xs" href={`/${topicId}`} text="Visit topic page" />
+        <div class="flex gap-2 items-center absolute bottom-2 left-2">
+            <span class="text-sm sr-only">Rate this flashcard</span>
+            <button aria-label="hard" data-action="hard" class="bg-typography aspect-square cursor-pointer rounded-full" data-flashcard-id={id}>
+                <Icon class="text-amber-300 text-2xl pointer-events-none" name="sad-face"/>
+            </button>
+            <button aria-label="medium" data-action="medium" class="bg-typography aspect-square cursor-pointer rounded-full" data-flashcard-id={id}>
+                <Icon class="text-amber-300 text-2xl pointer-events-none" name="neutral-face"/>
+            </button>
+            <button aria-label="easy" data-action="easy" class="bg-typography aspect-square cursor-pointer rounded-full" data-flashcard-id={id}>
+                <Icon class="text-amber-300 text-2xl pointer-events-none" name="happy-face"/>
+            </button>
+
+        </div>
+        <button class="absolute bottom-2 border border-muted-dark px-3 py-1 hover:bg-accent-light focus-visible:bg-accent-light duration-200 transition-colors rounded-md bg-accent flex items-center gap-1 cursor-pointer right-2 text-sm" popovertarget={id} popovertargetaction="hide"><span>Close</span></button>
+    </div>
+</div>
+
+<script>
+import { flashcardProgress } from "@helpers/flashcards";
+import { setFlashcardProgress, updateFlashcardProgress } from "@helpers/db";
+
+// const flashcardProgress = () => {
+//   document.querySelectorAll<HTMLElement>('[data-block="flashcard"]').forEach((el): void => {
+//     const flashcardId = el.dataset.id;                                  // string | undefined
+//     const status = flashcardId ? localStorage.getItem(flashcardId) : null;       // string | null
+//     el.dataset.ease = flashcardId !== undefined && status ? status : 'medium';
+//   });
+// };
+//
+// const updateFlashcardProgress = () => {
+//   document.querySelectorAll<HTMLElement>('[data-block="flashcard"] [data-action]').forEach((el): void => {
+//     el.addEventListener('click', (el) => {
+//       const flashcardId = (el.target as HTMLElement).dataset.flashcardId;
+//       (el.target as HTMLElement).classList.toggle('attempted');
+//       const ease = (el.target as HTMLElement).dataset.action;
+//       localStorage.setItem(flashcardId!, ease!);
+//       (document.querySelector(`[data-id="${flashcardId}"]`) as HTMLElement).dataset.ease = ease;
+//     })
+//   });
+// };
+
+setFlashcardProgress();
+
+updateFlashcardProgress();
+
+</script>

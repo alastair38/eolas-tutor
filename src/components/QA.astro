@@ -1,0 +1,49 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  question: string;
+  answer: (string | number)[];
+  quiz: number;
+  mark?: number;
+}
+
+const { question, answer, quiz, mark } = Astro.props;
+---
+
+<details id={`detail-${quiz}`} class="rounded-md flex-1 border border-muted overflow-hidden group" open={false}>
+    <summary data-id={`detail-${quiz}`} class="flex ml-3 my-3 text-sm md:text-base marker:hidden cursor-pointer leading-normal items-center gap-2 group">
+        <Icon name="chevron-right" class="-mr-1 h-5 w-5 pointer-events-none fill-current opacity-75 transition-transform duration-300 group-open:rotate-90" />
+        {question}
+        <Icon name="check" data-name="correct" class="h-5 w-5 hidden rounded-full p-1 pointer-events-none fill-current opacity-75 transition-transform duration-300 bg-success" />
+        <Icon name="close" data-name="incorrect" class="h-5 w-5 hidden rounded-full p-1 pointer-events-none fill-current opacity-75 transition-transform duration-300 bg-error" />
+        {mark &&
+        <span class="ml-auto mr-2 text-sm px-2 py-1 rounded-full bg-accent">
+            {`${mark} ${mark > 1 ? 'marks' : 'mark'}`}
+        </span>}
+
+    </summary>
+    <div class="px-3 pt-2 pb-3 border-t font-bold space-y-3 text-sm md:text-base border-muted">
+        {answer && answer.map(ans => <span>{ans}</span>)}
+
+
+    </div>
+</details>
+
+<style>
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    transition:
+      block-size 300ms,
+      content-visibility 300ms;
+    transition-behavior: allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+</style>

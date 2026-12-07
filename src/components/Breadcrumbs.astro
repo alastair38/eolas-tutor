@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Link from '@components/Link.astro';
+import { Icon } from 'astro-icon/components';
+interface Props extends HTMLAttributes<'nav'> {
+  label?: string,
+  section?: string,
+  topic?: string,
+  sectionText?: string,
+  topicText?: string,
+  flashcards?: boolean,
+  quizzes?: boolean,
+  isSection?: boolean,
+}
+
+const url = Astro.url.origin;
+const {label = 'breadcrumbs', section, isSection = "true", topic, sectionText, topicText, flashcards, quizzes, ...rest } = Astro.props;
+
+const sectionUrl = section;
+const topicUrl = `${section}/${topic}`;
+---
+
+<nav aria-label={label} class="flex capitalize gap-3 text-sm font-mono items-center mb-7" {...rest}>
+    {isSection && <Link href={`${url}/`} text='Home' /> <Icon name="chevron-right" />}
+    {quizzes && <Link href={`${url}/quizzes`} text='Quizzes' /> <Icon name="chevron-right" />}
+
+    {flashcards && <Link href={`${url}/flashcards`} text='Flashcards' /> <Icon name="chevron-right" />}
+    {section && <Link href={`${url}/${flashcards ? `flashcards/${section}` : quizzes ? `quizzes/${section}` : sectionUrl}`} text={sectionText ? sectionText : section} /> <Icon name="chevron-right" />}
+    {topic && <Link href={`${url}/${flashcards ? `flashcards/${topic}` : quizzes ? `quizzes/${section}/${topic}` : topicUrl}`} text={topicText ? topicText : topic} /> <Icon name="chevron-right" />}
+</nav>

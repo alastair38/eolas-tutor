@@ -1,11 +1,81 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import { Icon } from 'astro-icon/components';
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/Container.astro';
+import Grid from '@components/Grid.astro';
+import Hero from '@components/Hero.astro';
+import HomeCard from '@components/HomeCard.astro';
+import H1 from '@components/H1.astro';
+import H2 from '@components/H2.astro';
+import { getSections, quizCountBySection, flashcardCountBySection, topicCountBySection } from '@helpers/collection';
+import { getCollection } from 'astro:content';
+import { getTopics } from '@helpers/index';
+import QuestionProgress from '@components/QuestionProgress.astro';
+import TopicProgress from '@components/TopicProgress.astro';
+import ProfilePopover from '@components/ProfilePopover.astro';
+import QuizProgress from '@components/QuizProgress.astro';
+import DashboardSection from '@components/DashboardSection.astro';
+import DashboardCard from '@components/DashboardCard.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const sectionDocs = await getSections();
+const quizCount = await quizCountBySection();
+const flashcardCount = await flashcardCountBySection();
+const home = await getCollection('home');
+const docs = await getCollection('docs');
+const { data } = home[0];
+const quizTotal = quizCount.reduce((acc, item) => acc + item[1], 0);
+const flashcardsTotal = flashcardCount.reduce((acc, item) => acc + item[1], 0);
+
+const topicCount = await getTopics();
 ---
 
 <Layout>
-	<Welcome />
+    <main class="px-24 py-12 border-y border-muted">
+        {data.hero ?
+        <Hero title={data.hero.title} subtitle={data.hero.subtitle} icon={data.hero.icon} /> :
+        <H1 class="sr-only" text={data.title} />}
+
+        <Container>
+            <Grid tag="section">
+                <DashboardCard heading="Overview" variant="accent" >
+                    <span class="rounded-full bg-accent p-3">
+                        <Icon class="text-4xl text-typography-light" name="bar-chart" />
+                    </span>
+                </DashboardCard>
+                <DashboardCard heading="Sections" variant="plain" count={sectionDocs.length.toString()} />
+                <DashboardCard heading="Topics" variant="plain" count={topicCount.length.toString()} />
+                <DashboardCard heading="Pages" variant="plain" count={docs.length.toString()} />
+                <DashboardCard heading="Quizzes" variant="plain" count={quizTotal.toString()} />
+                <DashboardCard heading="Flashcards" variant="plain" count={flashcardsTotal.toString()} />
+            </Grid>
+
+            <DashboardSection>
+                <H2 variant="dashboard" text="Your study">
+                    <Icon class="text-5xl bg-accent rounded-full p-2 text-typography-light" name="progress" />
+                </H2>
+                <TopicProgress typeText='Topic' statsText='Progress'/>
+                <QuizProgress typeText='Quiz' statsText='Score' />
+                <QuestionProgress typeText='Question statistics' statsText='Percentage correct' />
+            </DashboardSection>
+
+            <Grid type="fit-lg">
+                <H2 variant="dashboard" text="Library" class="col-span-full">
+                    <Icon class="text-5xl bg-accent rounded-full p-2 text-typography-light" name="documents" />
+                </H2>
+                {sectionDocs.map(doc =>
+                <HomeCard flashcardCount={flashcardCount} quizCount={quizCount} sectionId={doc.id} title={doc.data.title} buttonText='View section' />
+                )}
+            </Grid>
+        </Container>
+        <!-- <div class="mx-auto rounded-md border border-zinc-300 p-1">
+        <iframe
+        class=""
+          src="https://trends.hastingslab.org/"
+          title="Embedded Page"
+          width="1300"
+          height="800"
+          style="border:none;">
+        </iframe>
+        </div> -->
+    </main>
 </Layout>

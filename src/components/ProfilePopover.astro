@@ -1,0 +1,54 @@
+---
+// 1. Import the Astro Image component
+import { Image } from 'astro:assets';
+
+// 2. Import the local image file using a relative path
+import image from '../assets/image2.jpg';
+---
+<div class="my-12 flex mx-auto w-fit gap-12 items-center">
+    <div>
+        <button class="flex flex-col capitalize font-bold text-sm gap-3 w-fit rounded-md justify-between cursor-pointer items-center hover:border-muted-dark duration-200 transition-colors" popovertarget="profile-1">
+            <Image class="aspect-square rounded-full w-32 h-32 object-cover object-top" src={image} alt="Hero description" />
+            <h2>Professor Somebody</h2>
+        </button>
+
+        <div class=" bg-background mt-2 text-pretty space-y-1 w-72 flex-col flex items-center px-3 py-2 rounded-md border border-muted [position-area:bottom]" id="profile-1" popover="auto">
+            <p>
+                Lorem ipsum, dolor sit amet consectetur adipisicing elit. Cumque eaque culpa ab officiis exercitationem.
+            </p>
+            <p>
+                Sapiente, delectus rem ea voluptatem doloremque animi veniam obcaecati. Assumenda, accusamus vel porro accusantium eos tempore!
+            </p>
+        </div>
+    </div>
+    <div>
+        <button class="flex flex-col capitalize font-bold text-sm gap-3 w-fit rounded-md justify-between cursor-pointer items-center hover:border-muted-dark duration-200 transition-colors" popovertarget="profile-2">
+            <Image class="aspect-square w-32 h-32 rounded-full object-cover object-top" src={image} alt="Hero description" />
+            <h2>Professor Somebody</h2>
+        </button>
+
+        <div class=" bg-background mt-2 text-pretty space-y-1 w-72 flex-col flex items-center px-3 py-2 rounded-md border border-muted [position-area:bottom]" id="profile-2" popover="auto">
+            <p>
+                Lorem ipsum, dolor sit amet consectetur adipisicing elit. Cumque eaque culpa ab officiis exercitationem.
+            </p>
+            <p>
+                Sapiente, delectus rem ea voluptatem doloremque animi veniam obcaecati. Assumenda, accusamus vel porro accusantium eos tempore!
+            </p>
+        </div>
+    </div>
+    <div>
+        <button class="flex flex-col capitalize font-bold text-sm gap-3 w-fit rounded-md justify-between cursor-pointer items-center hover:border-muted-dark duration-200 transition-colors" popovertarget="profile-3">
+            <Image class="aspect-square w-32 h-32 object-cover rounded-full object-top" src={image} alt="Hero description" />
+            <h2>Professor Somebody</h2>
+        </button>
+
+        <div class=" bg-background text-pretty mt-2 space-y-1 w-72 flex-col flex items-center px-3 py-2 rounded-md border border-muted [position-area:bottom]" id="profile-3" popover="auto">
+            <p>
+                Lorem ipsum, dolor sit amet consectetur adipisicing elit. Cumque eaque culpa ab officiis exercitationem.
+            </p>
+            <p>
+                Sapiente, delectus rem ea voluptatem doloremque animi veniam obcaecati. Assumenda, accusamus vel porro accusantium eos tempore!
+            </p>
+        </div>
+    </div>
+</div>

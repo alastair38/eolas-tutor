@@ -1,0 +1,31 @@
+---
+import { Icon } from 'astro-icon/components';
+import H2 from './H2.astro';
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'article'> {
+  key: string;
+  value: string;
+  buttonText: string;
+  type: 'quizzes' | 'flashcards'
+}
+
+const { key, value, buttonText, type } = Astro.props;
+---
+
+<article>
+    <a href={`/${type}/${key}`} class="px-8 backdrop-blur-lg py-12 outline-2 outline-transparent outline-offset-2 hover:outline-accent relative transition-colors duration-200 capitalize border-muted aspect-video grid place-content-center rounded-md group border">
+        <div class="my-auto flex gap items-center justify-center flex-col">
+            <span aria-hidden="true" class="text-6xl font-black text-accent-dark/60">
+                 {key.substring(0, 2)}
+             </span>
+             <H2 text={key} variant="card" />
+            <span aria-label={`${value} ${type}`} class="absolute transition-colors duration-200 group-hover:text-accent-dark/60 left-4 top-4 text-7xl font-black flex text-muted items-center justify-center">
+                {value}
+            </span>
+            <div class="mt-6 pl-3 pr-1 text-sm py-2 border border-muted text-center rounded-md flex gap-2 items-center">
+                {buttonText}
+                <Icon name="chevron-right" class="text-xl transition-colors duration-200 group-hover:text-muted-dark" />
+            </div>
+        </div>
+    </a>
+</article>

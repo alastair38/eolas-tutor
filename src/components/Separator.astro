@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'hr'> {
+  width?: 'full' | 'short'
+}
+const { width = 'full', ...rest } = Astro.props;
+---
+
+<hr class:list={['border-muted', width === 'short' && 'w-1/2 mx-auto', rest.class]} {...rest}>

@@ -1,0 +1,74 @@
+---
+import { Icon } from 'astro-icon/components';
+import H2 from '@components/H2.astro';
+import type { HTMLAttributes } from 'astro/types';
+import { getSectionTopics, getDocs, getTopicDocsCount } from '@helpers/index';
+import { getTopics } from '@helpers/index';
+
+interface Props extends HTMLAttributes<'article'> {
+  title: string;
+  buttonText: string;
+  sectionId: string;
+  quizCount?: [string, number][];
+  flashcardCount?: [string, number][];
+}
+
+const { title, buttonText, sectionId, flashcardCount, quizCount } = Astro.props;
+
+const topics = await getSectionTopics(sectionId);
+
+const allDocs = await getDocs();
+const allTopics = await getTopics();
+
+const simplifiedDocs = allDocs.map(doc => doc.id.substring(0, doc.id.lastIndexOf('/')));
+
+const freq = simplifiedDocs.reduce<Record<string, number>>((acc, val) => {
+  acc[val] = (acc[val] || 0) + 1;
+  return acc;
+}, {});
+
+const count = await getTopicDocsCount()
+---
+
+<article>
+    <a href={`/${sectionId}`} class="px-8 bg-background py-12 outline-2 outline-transparent outline-offset-2 hover:outline-accent relative transition-colors duration-200 capitalize border-muted aspect-video grid place-content-center rounded-md group border">
+        <div class="my-auto flex gap items-center justify-center flex-col">
+            <span aria-hidden="true" class="absolute transition-colors duration-200 group-hover:text-accent-dark/60 left-4 top-4 text-6xl font-black text-accent-dark/60">
+                 {title.substring(0, 2)}
+             </span>
+             <H2 text={title} variant="card" />
+             {topics && <ul class="text-center my-4 flex gap-3 flex-wrap">
+                 {topics.map(topic => <li class="rounded-md px-3 py-1 bg-accent-light text-xs">{topic.data.title}</li>)}
+             </ul>}
+            {quizCount && quizCount.length > 0 &&
+             <div class="flex items-center mt-2">
+                 <Icon name="quiz" class="text-xl mr-1" />
+                 {quizCount.map(([key, value]) =>
+                 <span>{key === sectionId ? `${value} ${value === 1 ? 'quiz' : 'quizzes'}` : ''}</span>)}
+             </div>
+             }
+
+             {flashcardCount && flashcardCount.length > 0 &&
+              <div class="flex items-center">
+                  <Icon name="flashcard-alt" class="text-xl mr-2" />
+                  {flashcardCount.map(([key, value]) =>
+                  <span>{key === sectionId ? `${value} ${value === 1 ? 'flashcard' : 'flashcards'}` : ''}</span>)}
+              </div>
+              }
+
+
+
+
+
+
+
+            <!-- <span class="absolute transition-colors duration-200 group-hover:text-violet-300/60 left-4 top-4 text-7xl font-black flex text-zinc-200 items-center justify-center">
+                {'value'}
+            </span> -->
+            <div class="mt-6 pl-3 pr-1 text-sm py-2 border border-muted text-center rounded-md flex gap-2 items-center">
+                {buttonText}
+                <Icon name="chevron-right" class="text-xl transition-colors duration-200 group-hover:text-muted-dark" />
+            </div>
+        </div>
+    </a>
+</article>

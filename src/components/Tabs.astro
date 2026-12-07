@@ -1,0 +1,189 @@
+---
+import H2 from './H2.astro';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  title?: string;
+  description?: string;
+  tabs: {
+    title: string;
+    contents: string
+    }[];
+}
+
+const { title, description, tabs } =
+  Astro.props;
+---
+
+<div class:list={['border-t pt-8 my-16 border-t-muted-light relative',]} data-block="tabs">
+
+    <div
+      class:list={[
+        'w-full mx-auto max-w-content',
+      ]}
+    >
+        <Icon name="tabs-alt" class=" bg-highlight absolute -top-4 left-[calc(50%-1rem)] w-8 h-8 text-4xl p-1 rounded-full" />
+        <div class="flex justify-between">
+          {title && <h3 class="mt-0 mb-0 font-black">{title}</h3>}
+        </div>
+        {
+          description && (
+            <p class="mt-2 text-sm md:text-base">{description}</p>
+          )
+        }
+
+
+      <div
+        class=" rounded-md relative border-2 border-muted mt-4 md:mt-8"
+      >
+
+        <ul
+          class="p-6 mb-0 mt-0 flex flex-wrap items-center gap-3 mx-auto justify-evenly sm:justify-start"
+          aria-labelledby="tabs-title"
+          role="tablist"
+        >
+          {
+            tabs.map((tab, i) => (
+              <li role="presentation" class="list-none pl-0 mb-0 mt-0 w-fit">
+                <a
+                  id={`tab-${i}`}
+                  class="px-2 py-1 flex w-fit items-center gap-2 no-underline transition-colors duration-200 rounded-md border-2 border-muted"
+                  role="tab"
+                  tabindex={i === 0 ? null : -1}
+                  aria-selected={i === 0 ? true : false}
+                  href={`#target-${i}`}
+                >
+                    <span class="text-xs w-5 h-5 flex rounded-full items-center justify-center bg-highlight">{i + 1}</span>
+                  {tab.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <hr class="border-muted border-t-2 mt-0 mb-0" />
+        <div class="grid grid-cols-1 grid-rows-1">
+          {
+            tabs.map((tab, i) => (
+              <div
+                id={`target-${i}`}
+                class="col-start-1 row-start-1 space-y-6 p-6"
+                aria-labelledby={`tab-${i}`}
+                data-active={i === 0 ? 'true' : 'false'}
+                role="tabpanel"
+              >
+                  <p class="mt-0 mb-0">{tab.contents}</p>
+
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+</div>
+
+<script is:inline>
+  let activeTabValue = 0;
+
+  const tabs = document.querySelectorAll('a[role="tab"]');
+  const tabsLength = tabs.length;
+  const panels = document.querySelectorAll('[role="tabpanel"]');
+
+  function setTabIndex(tabNo, e) {
+    tabs.forEach(tab => {
+      if (tab.id === `tab-${tabNo}`) {
+        tabs[tabNo].setAttribute('tabindex', null);
+        tabs[tabNo].setAttribute('aria-selected', true);
+        panels[tabNo].dataset.active = 'true';
+        // document.getElementById(`tab-${tabNo}`)?.setAttribute('tabindex', null);
+        // document
+        //   .getElementById(`tab-${tabNo}`)
+        //   ?.setAttribute('aria-selected', true);
+      } else {
+        e.target.setAttribute('tabindex', -1);
+        e.target.setAttribute('aria-selected', false);
+        panels.forEach(panel => {
+          if (panel.getAttribute('aria-labelledby') === e.target.id) {
+            panel.dataset.active = 'false';
+          }
+        });
+      }
+      tabs[tabNo].focus();
+    });
+  }
+
+  function keyboardNav(e) {
+    const tabId = e.target.id.split('-');
+    let tabNo = Number(tabId[1]);
+
+    switch (e.keyCode) {
+      case 37:
+        if (tabNo === 0) {
+          tabNo = tabsLength - 1;
+        } else {
+          tabNo = tabNo - 1;
+        }
+
+        setTabIndex(tabNo, e);
+
+        // tabs.forEach(tab => {
+        //   console.log(tab.id, tabNo);
+        //   if (tab.id === `tab-${tabNo}`) {
+        //     document
+        //       .getElementById(`tab-${tabNo}`)
+        //       ?.setAttribute('tabindex', null);
+        //   } else {
+        //     e.target.setAttribute('tabindex', -1);
+        //   }
+        // });
+
+        // document.getElementById(`tab-${tabNo}`)?.focus();
+
+        break;
+      case 39:
+        if (tabNo + 1 === tabsLength) {
+          tabNo = 0;
+        } else {
+          tabNo = tabNo + 1;
+        }
+
+        setTabIndex(tabNo, e);
+
+        // tabs.forEach(tab => {
+        //   console.log(tab.id, tabNo);
+        //   if (tab.id === `tab-${tabNo}`) {
+        //     document
+        //       .getElementById(`tab-${tabNo}`)
+        //       ?.setAttribute('tabindex', null);
+        //   } else {
+        //     e.target.setAttribute('tabindex', -1);
+        //   }
+        // });
+
+        // document.getElementById(`tab-${tabNo}`)?.focus();
+
+        break;
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('keydown', e => {
+      keyboardNav(e);
+    });
+    tab.addEventListener('click', e => {
+      tabs.forEach(tab => {
+        e.preventDefault();
+        tab.ariaSelected = false;
+      });
+      e.target.ariaSelected = true;
+      panels.forEach(panel => {
+        const labelledBy = panel.getAttribute('aria-labelledby');
+        if (labelledBy === tab.id) {
+          panel.dataset.active = true;
+        } else {
+          panel.dataset.active = false;
+        }
+      });
+    });
+  });
+</script>

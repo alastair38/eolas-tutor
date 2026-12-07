@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  title: string
+}
+
+const { title, ...rest } = Astro.props;
+---
+
+<div class:list={['rounded-md my-4 bg-accent-light w-full', rest.class]} {...rest}>
+    <span class="flex items-center p-4 capitalize font-bold">{title}</span>
+    <hr class="border-accent">
+    <div class="p-4 flex flex-col gap-6">
+        <div class="flex gap-2 font-black text-2xl">
+            <div aria-live="polite" id="percentage">0%</div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+import { getTopicProgress } from '@helpers/db';
+const topic = document.querySelector('[data-topic-id]') as HTMLElement;
+const progressDisplay = document.querySelector('#percentage') as HTMLElement;
+const progress = topic && await getTopicProgress(topic.dataset.topicId!);
+progressDisplay.innerText = progress.length > 0 && progress[0].percentage + '%' || '0%';
+
+</script>
